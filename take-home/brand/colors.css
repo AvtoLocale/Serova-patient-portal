@@ -1,0 +1,16 @@
+@import url('https://fonts.googleapis.com/css2?family=TASA+Orbiter:wght@400;600;700&family=Martian+Mono:wght@400&display=swap');
+
+:root {
+  --cream:  #F6F4EE;  /* page */
+  --white:  #FFFFFF;  /* cards */
+  --slate:  #223D4A;  /* primary accent */
+  --forest: #1A360F;  /* second accent */
+  --ink:    #080808;  /* text */
+  --muted:  #5D6B70;  /* secondary text */
+  --ochre:  #9A6A2F;  /* warning */
+  --coral:  #C0432A;  /* error */
+}
+
+body { font-family: 'TASA Orbiter', sans-serif; }
+code { font-family: 'Martian Mono', monospace; }
+

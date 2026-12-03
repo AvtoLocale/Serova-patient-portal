@@ -1,0 +1,19 @@
+node_modules
+.next
+out
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+.env*
+
+# Written by scripts/prepare-data.mjs from take-home/data
+/public/data
+/src/data
+
+# Written by `next dev` for coding agents
+/AGENTS.md
+
+# Local scratch and logs
+/.tmp
+*.log

@@ -1,0 +1,243 @@
+@import 'tailwindcss';
+
+/*
+  The design system. Everything visual is tuned from this @theme block, and
+  Tailwind's own palette, type scale, weights, radii, shadows and breakpoints
+  are cleared so only these exist.
+
+  Rules the system follows:
+  - One weight. Hierarchy comes from size and spacing, never from bold.
+  - One light palette on a warm off-white ground, and only that one.
+  - Sections sit open on the page ground. White rounded cards are kept for
+    charts and data.
+  - Color names a topic. It never says good or bad.
+  - Orange is only for an open request. Slate marks the schedule.
+  - Pills stay neutral. Up and down are not good or bad here.
+
+  Fluid sizes clamp so they hold on phones and reach their design value at
+  desktop widths (1200px and up). Breakpoints are used as max-* variants:
+  the layout is designed at desktop and gives way as the window narrows.
+*/
+
+@theme static {
+  --color-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --ease-*: initial;
+  --animate-*: initial;
+  --breakpoint-*: initial;
+  --container-*: initial;
+
+  /* Type. One weight of each family. */
+  --font-sans: var(--font-orbiter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-martian), ui-monospace, 'SF Mono', monospace;
+  --font-weight-normal: 400;
+
+  --text-page: clamp(1.75rem, 3vw, 2.25rem); /* 36px */
+  --text-page--line-height: calc(52 / 36);
+  --text-number: clamp(2.5rem, 4vw, 3rem); /* 48px */
+  --text-number--line-height: calc(36 / 48);
+  --text-title: clamp(1.25rem, 2vw, 1.5rem); /* 24px */
+  --text-title--line-height: 1.3;
+  --text-figure: 2.125rem; /* 34px, the number on a small chart */
+  --text-intro: 1.25rem; /* 20px: page intros and section headlines */
+  --text-intro--line-height: calc(26 / 20);
+  --text-lede: 1.125rem; /* 18px */
+  --text-lede--line-height: calc(24 / 18);
+  --text-unit: 1.125rem; /* 18px, beside a big number */
+  --text-unit--line-height: 1;
+  --text-body: 0.9375rem; /* 15px */
+  --text-control: 0.875rem; /* 14px, buttons and nav */
+  --text-small: 0.8125rem; /* 13px */
+  --text-small--line-height: calc(20 / 13);
+  --text-label: 0.75rem; /* 12px, also the mono size */
+
+  /* Space. The numeric scale is Tailwind's 4px step; these name the layout. */
+  --spacing-margin: clamp(16px, 4vw, 32px);
+  --spacing-gutter: clamp(12px, 1.5vw, 24px);
+  --spacing-header: 72px;
+  --spacing-section: clamp(48px, 6vw, 72px);
+  --spacing-section-pad: clamp(20px, 3vw, 28px);
+  --spacing-card-x: clamp(16px, 2.7vw, 32px);
+
+  --container-page: 1200px;
+  --container-measure: 488px; /* a text column */
+  --container-form: 680px;
+
+  /* Shape and motion */
+  --radius-card: 32px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --radius-cell: 4px;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.1);
+  --shadow-control: 0 1px 1px rgb(0 0 0 / 0.1);
+
+  --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: var(--ease-standard);
+
+  --animate-fade-in: fade-in 420ms var(--ease-standard);
+  --animate-cell-in: fade-in 360ms var(--ease-standard) backwards;
+  --animate-step-in: step-in 420ms var(--ease-standard);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  --breakpoint-xs: 420px;
+  --breakpoint-sm: 560px;
+  --breakpoint-md: 640px;
+  --breakpoint-lg: 720px;
+  --breakpoint-xl: 900px;
+  --breakpoint-2xl: 1000px;
+  --breakpoint-wide: 1264px; /* room outside the page for a card to bleed */
+
+  /* Surfaces */
+  --color-ground: #f6f6f2;
+  --color-raised: #ffffff;
+  --color-sunken: #ecece8;
+  --color-lift: #fafaf7; /* a hovered link card inside a white card */
+  --color-hover: rgb(1 1 1 / 0.05);
+  --color-active: rgb(1 1 1 / 0.08);
+  --color-rule: #e8e7e1;
+  --color-rule-strong: #cdcdcd;
+  --color-guide: #c9c7c1; /* the line that follows a scrubbed chart point */
+
+  /* Text */
+  --color-ink: #010101;
+  --color-ink-body: rgb(0 0 0 / 0.7); /* long body copy */
+  --color-ink-quiet: #363636; /* text on outlined buttons */
+  --color-ink-muted: rgb(1 1 1 / 0.5);
+  --color-ink-faint: rgb(1 1 1 / 0.32); /* hints, placeholders, unmeasured marks */
+
+  /* Calendar days. Future days are lighter but still visible on white. */
+  --color-cell: #f2f2f2;
+  --color-cell-future: #f7f7f7;
+
+  /* One accent per topic */
+  --color-blood: #7a2f5c;
+  --color-blood-wash: rgb(122 47 92 / 0.09);
+  --color-blood-band: #f4eff2; /* everything under the detection limit */
+  --color-blood-limit: #c9a3b9; /* the detection limit line */
+  --color-immune: #2e5b9a;
+  --color-immune-wash: rgb(46 91 154 / 0.09);
+  --color-schedule: #223d4a;
+  --color-schedule-wash: rgb(34 61 74 / 0.08);
+  --color-genes: #96652a;
+  --color-genes-wash: rgb(150 101 42 / 0.14);
+
+  /* An open request that has a deadline. Never used on a clinical value. */
+  --color-urgent: #e05528;
+  --color-urgent-ink: #f6f6f2;
+  --color-urgent-wash: rgb(224 85 40 / 0.15);
+
+  /* Feedback. Used for form errors only, never for clinical values. */
+  --color-error: #b23a22;
+}
+
+/* Registered so the Overview note's fade can ease alongside its height. */
+@property --note-fade {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+/* A centered page column that keeps the page margin. */
+@utility page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--spacing-margin);
+}
+
+/* Lets the user drag a surface sideways without a visible scrollbar. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--spacing-header) + 20px);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* One weight everywhere, including elements browsers embolden by default. */
+  h1,
+  h2,
+  h3,
+  h4,
+  th,
+  strong,
+  b,
+  legend,
+  summary {
+    font-weight: var(--font-weight-normal);
+  }
+
+  a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-ground);
+  }
+
+  table {
+    width: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
