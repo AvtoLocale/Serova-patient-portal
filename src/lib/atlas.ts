@@ -17,7 +17,7 @@ export interface CellType {
 }
 
 export const groupNames: Record<CellGroup, string> = {
-  tumor: 'Labelled as tumor',
+  tumor: 'Labeled as tumor',
   immune: 'Immune cells',
   other: 'Other cells',
 };

@@ -11,6 +11,7 @@ import { DataTable, Td, Th } from '@/components/ui/DataTable';
 import { Notes } from '@/components/ui/Notes';
 import { card } from '@/components/ui/recipes';
 import { BloodExplorer } from './BloodExplorer';
+import { RequestedScan } from './RequestedScan';
 import { blood, immune, scans } from '@/lib/case';
 import { formatDay } from '@/lib/dates';
 
@@ -67,7 +68,7 @@ export function BloodPanel() {
           }
           more={
             <div className={more}>
-              <More show="See the numbers and how the test works" hide="Hide the numbers">
+              <More show="See the numbers" hide="Hide the numbers">
                 <DataTable caption="Every blood draw so far">
                   <thead>
                     <tr>
@@ -90,13 +91,6 @@ export function BloodPanel() {
                     ))}
                   </tbody>
                 </DataTable>
-                <Notes>
-                  <li>
-                    Below detection means under {blood.detection_limit} {blood.unit}, too little to
-                    measure. It isn&rsquo;t zero. Every draw uses the same limit.
-                  </li>
-                  <li>ppm stands for parts per million.</li>
-                </Notes>
               </More>
             </div>
           }
@@ -136,7 +130,7 @@ export function ImmunePanel() {
           </p>
 
           <div className={more}>
-            <More show="See every measurement" hide="Hide the measurements">
+            <More show="See the measurements" hide="Hide the measurements">
               <DataTable caption="Responding T cells per million blood cells">
                 <thead>
                   <tr>
@@ -195,8 +189,9 @@ export function ImmunePanel() {
 // ---------------------------------------------------------------- scans
 
 /**
- * Submitting the request doesn't change this panel. Until the clinical team
- * reviews a report, the latest scan has no findings to show.
+ * Submitting the request never adds findings here: until the clinical team
+ * reviews a report, the latest scan has none. Its row only says where the
+ * request stands.
  */
 export function ScansPanel() {
   const newestFirst = [...scans].reverse();
@@ -215,12 +210,7 @@ export function ScansPanel() {
             {scan.summary ? (
               <span>{scan.summary}</span>
             ) : (
-              <span>
-                Report requested. No findings yet.
-                <span className="mt-0.5 block text-small text-pretty text-ink-muted">
-                  Findings appear here once your clinical team has reviewed the report.
-                </span>
-              </span>
+              <RequestedScan />
             )}
           </li>
         ))}

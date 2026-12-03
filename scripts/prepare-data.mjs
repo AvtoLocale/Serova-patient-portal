@@ -79,7 +79,6 @@ const targets = caseFile.immune_response.targets.map((target) => {
     label: target.label,
     ensemblId: genomics.genes.ensembl_id[row],
     symbol: genomics.genes.gene[row],
-    location: genomics.genes.location[row],
     values: raw.map((value) => Math.round(value * 1000) / 1000),
     percentiles: raw.map((value, l) => percentile(l, value)),
   };
@@ -145,7 +144,6 @@ await Promise.all([
       samples: atlas.samples,
       counts,
       bounds,
-      notes: atlas.notes,
     }),
   ),
   write(fetched, 'atlas.bin', new Uint8Array(atlasBuffer)),

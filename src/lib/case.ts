@@ -13,7 +13,6 @@ export const doses = record.doses;
 export const blood = record.blood_monitoring;
 export const immune = record.immune_response;
 export const scans = record.scans;
-export const updates = record.updates;
 export const request = record.request;
 export const rules = record.request.rules;
 export const careTeam = record.care_team;

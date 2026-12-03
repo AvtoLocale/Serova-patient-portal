@@ -19,7 +19,6 @@ export interface GeneRow {
   /** Versioned Ensembl ID. Rows are keyed on this because symbols repeat. */
   ensemblId: string;
   symbol: string;
-  location: string;
   /** log2(TPM+1), one per library, in library order. */
   values: number[];
   /** Share of each library's gene records with a lower value, zeros included, 0 to 100. */
@@ -34,7 +33,6 @@ export const libraries: Library[] = targetData.libraries;
 export const targetRows: GeneRow[] = targetData.targets.map((target) => ({
   ensemblId: target.ensemblId,
   symbol: target.symbol,
-  location: target.location,
   values: target.values,
   percentiles: target.percentiles,
   targetLabel: target.label,

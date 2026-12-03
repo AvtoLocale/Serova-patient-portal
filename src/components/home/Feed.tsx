@@ -16,7 +16,7 @@ import { useRequestState } from '@/lib/request/store';
 const item =
   'group grid grid-cols-[28px_minmax(0,1fr)] gap-x-4 max-sm:grid-cols-[20px_minmax(0,1fr)] max-sm:gap-x-3';
 const marks = {
-  ink: '[--mark:var(--color-ink)] [--mark-wash:rgb(1_1_1/0.15)]',
+  ink: '[--mark:var(--color-schedule)] [--mark-wash:color-mix(in_srgb,var(--color-schedule)_15%,transparent)]',
   urgent: '[--mark:var(--color-urgent)] [--mark-wash:var(--color-urgent-wash)]',
 };
 
@@ -60,13 +60,17 @@ function usePartOfDay(): PartOfDay | null {
   );
 }
 
-function Rail() {
+function Rail({ pulse = false }: { pulse?: boolean }) {
   return (
     <span
       className="flex flex-col items-center pt-8 after:-mt-0.5 after:w-px after:flex-auto after:rounded-[1px] after:bg-[linear-gradient(to_bottom,var(--mark),transparent)] group-last:after:h-14 group-last:after:flex-none max-sm:pt-6"
       aria-hidden="true"
     >
-      <span className="size-3 flex-none rounded-full bg-(--mark) shadow-[0_0_0_8px_var(--mark-wash)] max-sm:size-2.5 max-sm:shadow-[0_0_0_5px_var(--mark-wash)]" />
+      <span className="relative z-0 size-3 flex-none rounded-full bg-(--mark) shadow-[0_0_0_8px_var(--mark-wash)] max-sm:size-2.5 max-sm:shadow-[0_0_0_5px_var(--mark-wash)]">
+        {pulse && (
+          <span className="pointer-events-none absolute -inset-2 -z-10 animate-marker-pulse rounded-full border border-(--mark) motion-reduce:animate-none max-sm:-inset-[5px]" />
+        )}
+      </span>
     </span>
   );
 }
@@ -121,7 +125,7 @@ export function Feed() {
   }, []);
 
   return (
-    <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-4">
       <h1 className="text-page text-balance">
         {part ? `Good ${part}` : 'Hello'}, {firstName}
       </h1>
@@ -133,7 +137,7 @@ export function Feed() {
         aria-busy={state === null}
       >
         <li className={cn(item, submission ? marks.ink : marks.urgent)}>
-          <Rail />
+          <Rail pulse={!submission} />
           {submission ? (
             <div className={cn(row, 'py-4')}>
               <div className="flex min-w-0 flex-col">

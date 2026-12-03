@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import {
   useId,
   useState,
@@ -12,13 +13,15 @@ import { cn } from '@/components/ui/cn';
 import { card } from '@/components/ui/recipes';
 import { buildCalendar, dayLabel, dayLine, sourceFromCase, type CalendarDay } from '@/lib/calendar';
 import { formatDay } from '@/lib/dates';
+import { useRequestState } from '@/lib/request/store';
 
 const model = buildCalendar(sourceFromCase());
 const todayWeek = model.days[model.todayIndex]!.week;
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-// Miniatures of the cells they name.
+// Miniatures of the cells they name. "Report due" is last and is listed only
+// while the request is open, like its cell.
 const key = [
   { kind: 'dose', label: 'Dose', swatch: 'bg-schedule' },
   { kind: 'planned', label: 'Planned dose', swatch: 'bg-transparent inset-ring inset-ring-schedule' },
@@ -32,12 +35,12 @@ const key = [
     label: 'Scan',
     swatch: 'after:size-1.5 after:rounded-full after:inset-ring after:inset-ring-schedule',
   },
-  { kind: 'due', label: 'Report due', swatch: 'bg-cell-future inset-ring inset-ring-urgent' },
   { kind: 'review', label: 'Case review', swatch: 'bg-transparent inset-ring inset-ring-ink' },
+  { kind: 'due', label: 'Report due', swatch: 'bg-urgent' },
 ];
 
 const headLine =
-  'text-lede whitespace-nowrap text-ink-muted max-lg:text-body max-lg:leading-[calc(22/15)]';
+  'text-body leading-[calc(22/15)] whitespace-nowrap text-pretty text-ink-muted';
 
 // Outlines are inset rings so no state changes a cell's size. The selected
 // day gets a ring outside the cell with a white gap, so it reads apart from
@@ -53,12 +56,13 @@ const doses = {
 };
 const frames = {
   review: 'bg-transparent inset-ring inset-ring-ink',
-  due: 'inset-ring inset-ring-urgent',
+  // The one filled orange day. It is also the way into the request.
+  due: 'bg-urgent text-urgent-ink',
 };
 const marks = {
   test: 'bg-schedule',
   scan: 'inset-ring inset-ring-schedule',
-  'scan-requested': 'inset-ring inset-ring-urgent',
+  'scan-open': 'inset-ring inset-ring-urgent',
 };
 
 type CellState = {
@@ -74,14 +78,15 @@ function fadeDelay(day: CalendarDay): number {
   return (todayWeek + 1) * STEP + 180 + (day.week - todayWeek) * STEP;
 }
 
-function cellState(day: CalendarDay): CellState {
+/** The requested scan's dot is orange only while the request is open. */
+function cellState(day: CalendarDay, requestOpen: boolean): CellState {
   // A dose square wins over anything drawn inside the cell.
   if (day.dose) return { dose: day.dose.planned ? 'planned' : 'given' };
   return {
     frame: day.review ? 'review' : day.reportDue ? 'due' : undefined,
     mark: day.scan
-      ? day.scan.requested
-        ? 'scan-requested'
+      ? day.scan.requested && requestOpen
+        ? 'scan-open'
         : 'scan'
       : day.blood || day.immune
         ? 'test'
@@ -105,7 +110,17 @@ export function CareCalendar() {
   const gridId = useId();
   const hintId = useId();
 
-  const shown = model.days[selected ?? model.todayIndex]!;
+  // Null until stored state is read. The due day waits for it, so a patient
+  // who has already responded never sees it flash. Once a response is sent
+  // there is nothing left to be due: the day, its header line, its label and
+  // its key entry all go.
+  const request = useRequestState();
+  const requestOpen = request !== null && request.submission === null;
+  const days = requestOpen
+    ? model.days
+    : model.days.map((day) => (day.reportDue ? { ...day, reportDue: false } : day));
+
+  const shown = days[selected ?? model.todayIndex]!;
   const firstRow = expanded ? 0 : model.foldWeek;
   const firstRowIsMonth = model.months.some((month) => month.week === firstRow);
 
@@ -161,7 +176,7 @@ export function CareCalendar() {
     event.preventDefault();
     const leavesWeek = Math.abs(next - index) === 1 && Math.floor(next / 7) !== Math.floor(index / 7);
     if (next < 0 || next >= model.days.length || leavesWeek) return;
-    event.currentTarget.querySelector<HTMLButtonElement>(`[data-index="${next}"]`)?.focus();
+    event.currentTarget.querySelector<HTMLElement>(`[data-index="${next}"]`)?.focus();
   };
 
   const toggleFold = () => {
@@ -178,9 +193,9 @@ export function CareCalendar() {
       {/* Not a live region: it changes on hover, and each cell already
           carries its full label for screen readers. A fixed height, so
           hovering never makes the grid jump. */}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-0.5">
         <div className="flex items-center justify-between gap-4 max-lg:flex-wrap max-lg:gap-y-0">
-          <p className="text-title leading-[calc(31/24)] whitespace-nowrap max-lg:text-intro">
+          <p className="text-intro whitespace-nowrap">
             {formatDay(shown.date, 'weekdayShort')}
           </p>
           {model.treatmentWeek !== null && (
@@ -189,7 +204,7 @@ export function CareCalendar() {
             </p>
           )}
         </div>
-        <p className={cn(headLine, 'h-6 overflow-hidden text-ellipsis max-lg:h-5.5')}>
+        <p className={cn(headLine, 'h-5.5 overflow-hidden text-ellipsis')}>
           {dayLine(shown)}
         </p>
       </div>
@@ -272,34 +287,54 @@ export function CareCalendar() {
           onPointerLeave={onLeave}
           onBlur={onBlur}
         >
-          {model.days.map((day, index) => {
-            const state = cellState(day);
+          {days.map((day, index) => {
+            const state = cellState(day, requestOpen);
+            const shared = {
+              className: cn(
+                cell,
+                day.when === 'future' && 'bg-cell-future',
+                state.dose && doses[state.dose],
+                state.frame && frames[state.frame],
+                index === (selected ?? model.todayIndex) && selectedRing,
+                !expanded && day.week < model.foldWeek && 'max-lg:hidden',
+              ),
+              'data-index': index,
+              'aria-current': day.when === 'today' ? ('date' as const) : undefined,
+              tabIndex: index === tabStop ? 0 : -1,
+              style: { '--delay': `${fadeDelay(day)}ms` } as CSSProperties,
+              onPointerEnter: (event: PointerEvent<HTMLElement>) =>
+                event.pointerType === 'mouse' && setSelected(index),
+              onFocus: () => choose(index),
+            };
+            const inside = day.dose ? (
+              day.dose.number
+            ) : state.mark ? (
+              <span className={cn('aspect-square w-[37.5%] rounded-full', marks[state.mark])} />
+            ) : null;
+
+            // The due day is only here while the request is open, and it
+            // links to the request. Every other day is a button that selects.
+            if (day.reportDue) {
+              return (
+                <Link
+                  key={day.date}
+                  href="/request"
+                  aria-label={`${dayLabel(day)}. Respond to the request.`}
+                  {...shared}
+                >
+                  {inside}
+                </Link>
+              );
+            }
             return (
               <button
                 key={day.date}
                 type="button"
-                className={cn(
-                  cell,
-                  day.when === 'future' && 'bg-cell-future',
-                  state.dose && doses[state.dose],
-                  state.frame && frames[state.frame],
-                  index === (selected ?? model.todayIndex) && selectedRing,
-                  !expanded && day.week < model.foldWeek && 'max-lg:hidden',
-                )}
-                data-index={index}
                 aria-label={dayLabel(day)}
-                aria-current={day.when === 'today' ? 'date' : undefined}
-                tabIndex={index === tabStop ? 0 : -1}
-                style={{ '--delay': `${fadeDelay(day)}ms` } as CSSProperties}
-                onPointerEnter={(event) => event.pointerType === 'mouse' && setSelected(index)}
-                onFocus={() => choose(index)}
+                {...shared}
                 onClick={() => choose(index)}
               >
-                {day.dose ? (
-                  day.dose.number
-                ) : state.mark ? (
-                  <span className={cn('aspect-square w-[37.5%] rounded-full', marks[state.mark])} />
-                ) : null}
+                {inside}
               </button>
             );
           })}
@@ -313,7 +348,7 @@ export function CareCalendar() {
         className="mt-2 flex flex-wrap gap-x-4 gap-y-2 pl-12 text-small text-ink-muted max-2xl:pl-10 max-lg:pl-0"
         aria-label="Key"
       >
-        {key.map((item) => (
+        {key.filter((item) => item.kind !== 'due' || requestOpen).map((item) => (
           <li key={item.kind} className="flex items-center gap-2 whitespace-nowrap">
             <span
               className={cn(

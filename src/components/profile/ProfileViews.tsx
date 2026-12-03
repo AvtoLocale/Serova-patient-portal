@@ -16,10 +16,6 @@ const views: { id: View; label: string }[] = [
   { id: 'cells', label: 'Cell map' },
 ];
 
-// Explanatory copy open on the page ground, then the data in a white card.
-const stack = 'flex flex-col gap-8';
-const copy = 'max-w-[60ch] leading-[calc(22/15)] text-pretty text-ink-body';
-
 /**
  * The two views of the tumor samples. Each is built around one question a
  * patient would ask, and only one is on screen at a time, so the cell map's
@@ -67,28 +63,34 @@ export function ProfileViews() {
       }
     >
       {view === 'genes' ? (
-        <Panel id="genes" title="How active were your target genes?">
-          <div className={stack}>
-            <p className={copy}>
+        <Panel
+          id="genes"
+          title="Target gene activity"
+          lede={
+            <>
               These are the {targetRows.length} genes your vaccine&rsquo;s targets sit in, across{' '}
               {libraries.length} RNA samples. Each number says how this gene ranked against every
-              gene record in that sample: 90 means it was higher than 90% of them.
-              Activity alone doesn&rsquo;t show whether a gene is mutated.
-            </p>
-            <GeneActivity />
-          </div>
+              gene record in that sample: 90 means it was higher than 90% of them. Activity alone
+              doesn&rsquo;t show whether a gene is mutated.
+            </>
+          }
+        >
+          <GeneActivity />
         </Panel>
       ) : (
-        <Panel id="cells" title="What kinds of cells were in your samples?">
-          <div className={stack}>
-            <p className={copy}>
+        <Panel
+          id="cells"
+          title="What kinds of cells were in your samples?"
+          lede={
+            <>
               Every dot is one cell, colored by its type, with one map for each of the{' '}
-              {samples.length} samples. Cells with similar RNA sit close together.
-              {' '}{cellCount.toLocaleString('en-GB')} cells in all.
-              This isn&rsquo;t a picture of where the cells were in your body.
-            </p>
-            <CellMap />
-          </div>
+              {samples.length} samples. Cells with similar RNA sit close together.{' '}
+              {cellCount.toLocaleString('en-GB')} cells in all. This isn&rsquo;t a picture of where
+              the cells were in your body.
+            </>
+          }
+        >
+          <CellMap />
         </Panel>
       )}
     </PageFrame>

@@ -29,33 +29,29 @@ const treatingOrganization = careTeam.find(
   (person) => 'organization' in person && person.organization,
 ) as { organization: string } | undefined;
 
-const pathLabel: Record<Path, string> = {
-  upload: 'Uploading the report',
-  help: 'Asking Serova to help get it',
-};
-
 const update = (patch: Partial<Draft>) => requestStore.update((state) => editDraft(state, patch));
 
-const headTitle = 'text-title leading-(--line) tracking-[-0.02em] text-balance focus:outline-none';
+const headTitle = 'text-intro leading-(--line) text-balance focus:outline-none';
 const sub = 'leading-[calc(22/15)] text-pretty text-ink-muted';
-const stepCard = card({ size: 'form' }, 'flex animate-step-in flex-col gap-8 max-sm:gap-6');
+const stepCard = card(
+  { size: 'form' },
+  'flex animate-step-in flex-col gap-8 max-sm:gap-6 max-sm:rounded-sm',
+);
 const intro = 'flex flex-col items-start gap-3';
-const copy = 'max-w-[60ch] leading-[calc(24/15)] text-pretty text-ink-body';
-const stack = 'flex flex-col gap-6';
-const summary = 'flex flex-col border-b border-rule';
+const copy = 'max-w-measure leading-5 text-pretty text-ink-body';
+const fields = 'flex flex-col gap-4';
+const summary = 'flex flex-col';
 
 const option = cn(
-  'grid w-full grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 rounded-sm border border-rule-strong bg-raised p-6 text-left',
-  'transition-[border-color,background] *:col-1 *:text-pretty hover:border-ink hover:bg-ground',
-  'focus-visible:outline-offset-2 max-sm:gap-x-4 max-sm:p-4',
-  'after:col-2 after:row-[1/span_2] after:mr-1.5 after:size-2.5 after:rotate-45 after:border-t after:border-r after:border-current',
-  'after:transition-transform hover:after:translate-x-1',
+  'flex w-full flex-col items-start gap-2 rounded-md border border-rule bg-raised p-8 text-left',
+  'transition-[border-color,background] hover:bg-lift',
+  'focus-visible:outline-offset-2 max-sm:p-5',
 );
 
 const field = 'flex flex-col items-stretch gap-2';
-const fieldLabel = 'text-body leading-[calc(22/15)]';
+const fieldLabel = 'text-body leading-5';
 const fieldInput =
-  'w-full rounded-sm border border-rule-strong bg-raised px-3.5 py-3 text-body leading-[calc(22/15)] transition-[border-color,box-shadow] hover:border-ink-muted focus-visible:border-ink focus-visible:outline-offset-2 aria-invalid:border-error';
+  'w-full rounded-md border border-rule bg-raised px-4 py-3 text-body leading-5 transition-[border-color] hover:border-ink-muted focus-visible:border-ink focus-visible:outline-offset-2 aria-invalid:border-error';
 const fieldError = 'text-small text-error';
 
 /**
@@ -197,7 +193,7 @@ export function RequestFlow() {
         <p className={sub}>
           Request from <span className="text-ink">{request.requested_by}</span>
         </p>
-        <p className="mt-4 max-w-[60ch] leading-[calc(24/15)] text-pretty text-ink-body">
+        <p className="mt-4 max-w-measure leading-5 text-pretty text-ink-body">
           {request.reason} We don&rsquo;t need the scan images. Please respond by{' '}
           {formatDay(request.requested_by_date, 'weekday')}.
         </p>
@@ -208,7 +204,7 @@ export function RequestFlow() {
           <StepHead heading={heading} count={count}>
             Do you have the written report?
           </StepHead>
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-4">
             <li>
               <Option
                 title="Yes, I have it"
@@ -237,44 +233,44 @@ export function RequestFlow() {
             <StepHead heading={heading} count={count}>
               Add your report
             </StepHead>
-            <p className={copy}>
-              The written radiology report from your {scanDay} CT scan. A photo of the page is fine.
-            </p>
+            <p className={copy}>The written radiology report from your {scanDay} CT scan.</p>
             <button type="button" className={textLink()} onClick={() => pick('help')}>
               I don&rsquo;t have the report
             </button>
           </div>
           <form
-            className={stack}
+            className="flex flex-col gap-8"
             noValidate
             onSubmit={(event) => {
               event.preventDefault();
               check();
             }}
           >
-            <FilePicker
-              file={draft.file}
-              checking={!fileChecked}
-              error={fileError ?? errors.file}
-              notice={fileNotice}
-              onSelect={selectFile}
-              onRemove={removeFile}
-            />
-            <Field
-              label="Add a note"
-              optional
-              value={draft.uploadNote}
-              onChange={(uploadNote) => update({ uploadNote })}
-              error={errors.note}
-              max={rules.upload.max_note_characters}
-              multiline
-            />
+            <div className={fields}>
+              <FilePicker
+                file={draft.file}
+                checking={!fileChecked}
+                error={fileError ?? errors.file}
+                notice={fileNotice}
+                onSelect={selectFile}
+                onRemove={removeFile}
+              />
+              <Field
+                label="Add a note"
+                optional
+                value={draft.uploadNote}
+                onChange={(uploadNote) => update({ uploadNote })}
+                error={errors.note}
+                max={rules.upload.max_note_characters}
+                multiline
+              />
+            </div>
             <Actions>
-              <button type="submit" className={button('urgent')} disabled={!fileChecked}>
-                Check your response
-              </button>
               <button type="button" className={button('quiet')} onClick={() => goTo('choose')}>
                 Back
+              </button>
+              <button type="submit" className={button('slate')} disabled={!fileChecked}>
+                Review submission
               </button>
             </Actions>
           </form>
@@ -296,55 +292,57 @@ export function RequestFlow() {
             </button>
           </div>
           <form
-            className={stack}
+            className="flex flex-col gap-8"
             noValidate
             onSubmit={(event) => {
               event.preventDefault();
               check();
             }}
           >
-            <Field
-              label="Hospital, clinic or clinician"
-              value={draft.organization}
-              onChange={(organization) => update({ organization })}
-              error={errors.organization}
-              autoComplete="organization"
-            >
-              {treatingOrganization && !draft.organization && (
-                <button
-                  type="button"
-                  className={pill(
-                    '-mt-1 whitespace-normal text-left transition-[border-color,color] hover:border-ink hover:text-ink',
-                  )}
-                  onClick={() => update({ organization: treatingOrganization.organization })}
-                >
-                  Use {treatingOrganization.organization}
-                </button>
-              )}
-            </Field>
-            <Field
-              label="Their email or phone number"
-              hint="Either one is enough."
-              value={draft.contact}
-              onChange={(contact) => update({ contact })}
-              error={errors.contact}
-              autoComplete="off"
-            />
-            <Field
-              label="Add a note"
-              optional
-              value={draft.helpNote}
-              onChange={(helpNote) => update({ helpNote })}
-              error={errors.note}
-              max={rules.help.max_note_characters}
-              multiline
-            />
+            <div className={fields}>
+              <Field
+                label="Hospital, clinic or clinician"
+                value={draft.organization}
+                onChange={(organization) => update({ organization })}
+                error={errors.organization}
+                autoComplete="organization"
+              >
+                {treatingOrganization && !draft.organization && (
+                  <button
+                    type="button"
+                    className={pill(
+                      '-mt-1 whitespace-normal text-left transition-[border-color,color] hover:border-ink hover:text-ink',
+                    )}
+                    onClick={() => update({ organization: treatingOrganization.organization })}
+                  >
+                    Use {treatingOrganization.organization}
+                  </button>
+                )}
+              </Field>
+              <Field
+                label="Their email or phone number"
+                hint="Either one is enough."
+                value={draft.contact}
+                onChange={(contact) => update({ contact })}
+                error={errors.contact}
+                autoComplete="off"
+              />
+              <Field
+                label="Add a note"
+                optional
+                value={draft.helpNote}
+                onChange={(helpNote) => update({ helpNote })}
+                error={errors.note}
+                max={rules.help.max_note_characters}
+                multiline
+              />
+            </div>
             <Actions>
-              <button type="submit" className={button('urgent')}>
-                Check your response
-              </button>
               <button type="button" className={button('quiet')} onClick={() => goTo('choose')}>
                 Back
+              </button>
+              <button type="submit" className={button('slate')}>
+                Review submission
               </button>
             </Actions>
           </form>
@@ -355,19 +353,19 @@ export function RequestFlow() {
         <div className={stepCard}>
           <div className={intro}>
             <StepHead heading={heading} count={count}>
-              Check your response
+              Review submission
             </StepHead>
-            <p className={copy}>Nothing is sent until you choose Send. You can still change anything.</p>
+            <p className={copy}>Nothing is sent until you hit Send. You can still change anything.</p>
           </div>
-          <div className={stack}>
+          <div className="flex flex-col gap-6">
             <dl className={summary}>
-              <Row term="Your response" onChange={() => goTo('choose')}>
-                {pathLabel[draft.path]}
-              </Row>
               {draft.path === 'upload' ? (
                 <>
-                  <Row term="Report" onChange={() => goTo('fill')}>
-                    {draft.file ? (
+                  <Row term="Report file" onChange={() => goTo('fill')}>
+                    {!fileChecked ? (
+                      // After a refresh, name the file only once its bytes are found.
+                      <span className="text-ink-muted">Checking for your file</span>
+                    ) : draft.file ? (
                       <>
                         {draft.file.name}
                         <span className="text-ink-muted">, {formatBytes(draft.file.size)}</span>
@@ -397,15 +395,20 @@ export function RequestFlow() {
             <p className={copy}>
               After you send it: {draft.path === 'upload' ? rules.upload.next_step : rules.help.next_step}
             </p>
-            <Actions>
-              <button type="button" className={button('urgent')} onClick={send}>
-                Send to Serova
-              </button>
-              <button type="button" className={button('quiet')} onClick={() => goTo('fill')}>
-                Back
-              </button>
-            </Actions>
           </div>
+          <Actions>
+            <button type="button" className={button('quiet')} onClick={() => goTo('fill')}>
+              Back
+            </button>
+            <button
+              type="button"
+              className={button('urgent')}
+              disabled={draft.path === 'upload' && !fileChecked}
+              onClick={send}
+            >
+              Send to Serova
+            </button>
+          </Actions>
         </div>
       )}
     </div>
@@ -424,6 +427,9 @@ function Submitted({
   heading: React.RefObject<HTMLHeadingElement | null>;
 }) {
   const upload = submission.path === 'upload';
+  // The record's next step, in its own words. Its first sentence leads; any
+  // further sentence joins the smaller copy under it.
+  const [nextLead = '', ...nextRest] = nextStep(submission).split(/(?<=\.)\s+/);
 
   // Offer the stored file back if its bytes were kept. Metadata alone is
   // enough to show what was sent.
@@ -453,9 +459,9 @@ function Submitted({
 
       <div className={stepCard}>
         <div className={intro}>
-          <p className="max-w-[40ch] text-lede text-pretty">{nextStep(submission)}</p>
+          <p className="max-w-[40ch] text-lede text-pretty">{nextLead}</p>
           <p className={copy}>
-            Your case review is still planned for {formatDay(request.review_date)}.
+            {nextRest.length > 0 && `${nextRest.join(' ')} `}Your case review is still planned for {formatDay(request.review_date)}.
             {upload
               ? ` The ${scan ? formatDay(scan.date) : 'latest'} scan has no findings until your clinical team has reviewed the report.`
               : ''}{' '}
@@ -463,9 +469,8 @@ function Submitted({
           </p>
         </div>
 
-        <div className={stack}>
+        <div className="flex flex-col gap-6">
           <dl className={summary} aria-label="What you sent">
-            <Row term="Your response">{pathLabel[submission.path]}</Row>
             {submission.path === 'upload' ? (
               <Row term="Report">
                 {fileUrl ? (
@@ -504,25 +509,25 @@ function Submitted({
  * Overview feed: orange while it is open, ink once a response is sent.
  */
 function Marked({ open, children }: { open: boolean; children: ReactNode }) {
-  // The feed's marker: a dot in a halo on the first line, then a line that
-  // fades out down the side of the copy. Orange only while the request is open.
+  // Same marker as the Overview feed. The dot and the line share one column,
+  // and the line is pulled up into the circle so the two cannot separate.
+  // It then fades down the copy. Orange only while the request is open.
   return (
     <header
       className={cn(
-        'relative grid grid-cols-[28px_minmax(0,1fr)] gap-x-4 pb-3 [--line:44px]',
+        'grid grid-cols-[28px_minmax(0,1fr)] gap-x-4 pb-3 [--line:44px]',
         'max-sm:grid-cols-[20px_minmax(0,1fr)] max-sm:gap-x-3 max-sm:[--line:30px]',
-        'before:absolute before:top-[calc(var(--line)/2_+_18px)] before:bottom-0 before:left-[13.5px] before:w-px before:rounded-[1px]',
-        'before:bg-linear-to-b/srgb before:from-(--mark) before:to-transparent',
-        'max-sm:before:top-[calc(var(--line)/2_+_12px)] max-sm:before:left-[9.5px]',
         open
           ? '[--mark:var(--color-urgent)] [--mark-wash:var(--color-urgent-wash)]'
-          : '[--mark:var(--color-ink)] [--mark-wash:color-mix(in_srgb,var(--color-ink)_15%,transparent)]',
+          : '[--mark:var(--color-schedule)] [--mark-wash:color-mix(in_srgb,var(--color-schedule)_15%,transparent)]',
       )}
     >
       <span
-        className="mt-[calc((var(--line)_-_12px)/2)] size-3 justify-self-center rounded-full bg-(--mark) shadow-[0_0_0_8px_var(--mark-wash)] max-sm:mt-[calc((var(--line)_-_10px)/2)] max-sm:size-2.5 max-sm:shadow-[0_0_0_5px_var(--mark-wash)]"
+        className="flex flex-col items-center pt-4 after:-mt-0.5 after:w-px after:flex-auto after:rounded-[1px] after:bg-[linear-gradient(to_bottom,var(--mark),transparent)] max-sm:pt-2.5"
         aria-hidden="true"
-      />
+      >
+        <span className="size-3 flex-none rounded-full bg-(--mark) shadow-[0_0_0_8px_var(--mark-wash)] max-sm:size-2.5 max-sm:shadow-[0_0_0_5px_var(--mark-wash)]" />
+      </span>
       <div className="flex min-w-0 flex-col items-start">{children}</div>
     </header>
   );
@@ -539,15 +544,15 @@ function StepHead({
 }) {
   return (
     <div className="flex w-full items-baseline justify-between gap-4">
-      <h2 ref={heading} tabIndex={-1} className="text-title text-balance focus:outline-none">
+      <h2 ref={heading} tabIndex={-1} className="text-intro text-balance focus:outline-none">
         {children}
       </h2>
-      <span className="flex-none font-mono text-label text-ink-muted">{count}</span>
+      <span className="flex-none text-body leading-6 text-ink-muted">{count}</span>
     </div>
   );
 }
 
-/** One answer to the first question. The answer already in the draft is outlined in ink and tagged. */
+/** One answer to the first question. The answer already in the draft is tagged. */
 function Option({
   title,
   current,
@@ -560,36 +565,31 @@ function Option({
   children: ReactNode;
 }) {
   return (
-    <button type="button" className={cn(option, current && 'border-ink')} onClick={onClick}>
-      <span
-        className={cn(
-          'text-lede leading-[1.3] tracking-[-0.01em]',
-          current && 'flex flex-wrap items-center gap-x-3 gap-y-1',
-        )}
-      >
+    <button type="button" className={option} onClick={onClick}>
+      <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-lede leading-[26px]">
         {title}
         {current && (
-          <span className="rounded-full border border-rule-strong px-2.5 py-0.5 text-small leading-[1.4] tracking-normal text-ink-muted">
-            Your draft
+          <span className="rounded-full border border-rule px-4 py-1 text-label leading-4 text-ink-muted">
+            Draft
           </span>
         )}
       </span>
-      <span className="text-ink-muted">{children}</span>
+      <span className="text-body leading-5 text-ink-muted">{children}</span>
     </button>
   );
 }
 
 function Actions({ children }: { children: ReactNode }) {
-  return <div className="flex flex-wrap gap-3 pt-2 max-sm:*:flex-auto">{children}</div>;
+  return <div className="flex flex-wrap items-center justify-end gap-4 max-sm:*:flex-auto">{children}</div>;
 }
 
 function Row({ term, onChange, children }: { term: string; onChange?: () => void; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[minmax(8rem,2fr)_5fr_auto] gap-x-gutter border-t border-rule py-4 max-sm:grid-cols-[1fr_auto]">
+    <div className="grid grid-cols-[180px_minmax(0,1fr)_auto] items-start gap-x-4 border-b border-rule py-6 last:border-b-0 max-sm:grid-cols-[1fr_auto] max-sm:gap-y-1">
       <dt className="text-ink-muted max-sm:col-span-full">{term}</dt>
       <dd className="min-w-0 wrap-anywhere whitespace-pre-wrap">{children}</dd>
       {onChange && (
-        <dd>
+        <dd className="text-right">
           <button type="button" className={textLink()} onClick={onChange}>
             Change<span className="sr-only"> {term.toLowerCase()}</span>
           </button>
@@ -629,7 +629,7 @@ function Field({
   const shared = {
     id,
     value,
-    className: cn(fieldInput, multiline && 'min-h-30 resize-y'),
+    className: cn(fieldInput, multiline && 'min-h-45 resize-y p-3'),
     'aria-invalid': error ? true : undefined,
     'aria-describedby': describedBy || undefined,
     autoComplete,
@@ -658,10 +658,10 @@ function Field({
         {max !== undefined && (
           <p
             id={`${id}-count`}
-            className="text-small text-ink-muted data-[over=true]:text-error"
+            className="text-label leading-6 text-ink-muted data-[over=true]:text-error"
             data-over={value.length > max}
           >
-            {value.length.toLocaleString('en-GB')} / {max.toLocaleString('en-GB')}
+            {value.length.toLocaleString('en-GB')}/{max.toLocaleString('en-GB')}
           </p>
         )}
       </div>
@@ -711,7 +711,7 @@ function FilePicker({
       />
 
       {file && !checking ? (
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-sm border border-rule-strong bg-ground px-6 py-4">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-md border border-rule bg-ground/40 px-8 py-6 max-sm:px-4">
           <div className="flex min-w-0 flex-[1_1_12rem] flex-col wrap-anywhere">
             <span>{file.name}</span>
             <span className="text-small text-ink-muted">{formatBytes(file.size)}, attached</span>
@@ -726,7 +726,7 @@ function FilePicker({
       ) : (
         <button
           type="button"
-          className="flex w-full flex-col items-start gap-1 rounded-sm border border-dashed border-rule-strong bg-ground px-6 py-8 text-left transition-[border-color,background] hover:border-ink focus-visible:outline-offset-2 disabled:cursor-progress disabled:text-ink-muted data-[dragging=true]:border-ink data-[dragging=true]:bg-sunken data-[invalid=true]:border-error"
+          className="flex w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-rule bg-ground/40 px-8 py-8 text-center transition-[border-color,background] hover:border-ink-muted focus-visible:outline-offset-2 disabled:cursor-progress disabled:text-ink-muted data-[dragging=true]:border-ink data-[dragging=true]:bg-sunken data-[invalid=true]:border-error max-sm:px-4"
           data-dragging={dragging}
           data-invalid={error ? true : undefined}
           aria-labelledby={`${id}-label ${id}-drop`}
@@ -745,8 +745,8 @@ function FilePicker({
           }}
         >
           <span id={`${id}-drop`}>{checking ? 'Checking for your file' : 'Choose a file, or drop it here'}</span>
-          <span className="text-small text-ink-muted">
-            {describeAccepted()}, up to {formatBytes(rules.upload.max_file_bytes)}. One file.
+          <span className="text-body leading-5 text-ink-muted">
+            Upload a {describeAccepted()}, up to {formatBytes(rules.upload.max_file_bytes)}.
           </span>
         </button>
       )}

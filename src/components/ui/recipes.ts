@@ -5,6 +5,8 @@ import { cn } from './cn';
 
 const buttonTones = {
   ink: 'border-transparent bg-ink text-ground hover:opacity-86',
+  /** A step toward sending. Slate, so orange stays on the final send. */
+  slate: 'border-rule bg-schedule text-ground shadow-control hover:opacity-86',
   /** The one action an open request asks for. */
   urgent: 'border-rule bg-urgent text-urgent-ink shadow-control hover:opacity-86',
   quiet: 'border-rule-strong bg-transparent text-ink-quiet hover:border-ink',
@@ -71,7 +73,7 @@ export function disclosure(className?: string) {
 const cardSizes = {
   default: 'py-6 max-sm:py-5',
   /** A results card, with room above and below its chart. */
-  roomy: 'py-12 max-sm:py-5',
+  roomy: 'py-8 max-sm:py-5',
   form: 'py-8 max-sm:px-5 max-sm:py-6',
 };
 
@@ -87,7 +89,8 @@ export function card(
   className?: string,
 ) {
   return cn(
-    'overflow-clip rounded-card border border-rule bg-raised px-card-x shadow-card',
+    // 32px corners are too much on a phone-width card, so they halve there.
+    'overflow-clip rounded-card border border-rule bg-raised px-card-x shadow-card max-sm:rounded-md',
     cardSizes[size],
     bleed && 'wide:-mx-margin wide:px-[calc(var(--spacing-margin)_-_1px)]',
     className,

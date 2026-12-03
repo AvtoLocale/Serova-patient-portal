@@ -7,17 +7,16 @@ const merge = extendTailwindMerge({
   extend: {
     theme: {
       color: [
-        'ground', 'raised', 'sunken', 'lift', 'hover', 'active', 'rule', 'rule-strong', 'guide',
+        'ground', 'raised', 'sunken', 'lift', 'rule', 'rule-strong', 'guide',
         'ink', 'ink-body', 'ink-quiet', 'ink-muted', 'ink-faint', 'cell', 'cell-future',
-        'blood', 'blood-wash', 'blood-band', 'blood-limit', 'immune', 'immune-wash',
-        'schedule', 'schedule-wash', 'genes', 'genes-wash',
+        'blood', 'blood-band', 'blood-limit', 'immune', 'schedule',
         'urgent', 'urgent-ink', 'urgent-wash', 'error',
       ],
       text: [
-        'page', 'number', 'title', 'figure', 'intro', 'lede', 'unit', 'body', 'control', 'small',
+        'page', 'number', 'figure', 'intro', 'lede', 'unit', 'body', 'control', 'small',
         'label',
       ],
-      spacing: ['margin', 'gutter', 'header', 'section', 'section-pad', 'card-x'],
+      spacing: ['margin', 'header', 'section', 'card-x'],
       container: ['page', 'measure', 'form'],
       radius: ['card', 'md', 'sm', 'cell'],
       shadow: ['card', 'control'],

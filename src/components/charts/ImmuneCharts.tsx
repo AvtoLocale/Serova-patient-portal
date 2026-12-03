@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { scaleLinear } from 'd3-scale';
 import { useId, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
+import { cn } from '@/components/ui/cn';
 import { immune } from '@/lib/case';
 import { dayToTime, formatDay } from '@/lib/dates';
 import { useWidth } from './useWidth';
@@ -23,6 +24,13 @@ const y = scaleLinear().domain([0, 240]).range([BASELINE, 0]);
 // The figure keeps fixed heights, so scrubbing never moves anything.
 const figureValue = 'h-8.5 text-figure leading-8.5 tracking-[-0.04em]';
 const figureDate = 'h-4 text-label leading-4 whitespace-nowrap text-ink-muted';
+
+// The arrow is clipped shut, then opens to the right of the gene. The timing
+// lives only on hover and focus, so it eases out into place and snaps shut.
+const arrowEase =
+  'group-hover:duration-300 group-focus-visible:duration-300 group-hover:ease-[cubic-bezier(0,0,0.2,1)] group-focus-visible:ease-[cubic-bezier(0,0,0.2,1)]';
+const arrow =
+  'inline-grid grid-cols-[0fr] text-control leading-none text-ink group-hover:grid-cols-[1fr] group-focus-visible:grid-cols-[1fr] group-hover:transition-[grid-template-columns] group-focus-visible:transition-[grid-template-columns] motion-reduce:transition-none';
 
 type Target = (typeof targets)[number];
 
@@ -146,7 +154,7 @@ function TargetCard({ target }: { target: Target }) {
     // grid gap, so the content still lines up with the text around the grid.
     <Link
       href={`/profile?gene=${target.ensembl_id}`}
-      className="group relative -m-4 flex flex-col rounded-md p-4 transition-colors hover:bg-lift focus-visible:bg-lift"
+      className="group -m-4 flex flex-col rounded-md p-4 transition-colors hover:bg-lift focus-visible:bg-lift"
       aria-label={label}
       onPointerDownCapture={() => {
         dragged.current = false;
@@ -155,18 +163,19 @@ function TargetCard({ target }: { target: Target }) {
       onKeyDown={onKeyDown}
       onBlur={() => setActive(null)}
     >
-      <span
-        className="absolute top-1 right-1.5 text-control leading-none text-ink-muted opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-        aria-hidden="true"
-      >
-        →
-      </span>
       <div className="mb-4 flex items-start justify-between gap-2">
         {/* As tall as the number, so the name sits level with it. */}
         <span className="flex h-8.5 min-w-0 items-center gap-2 text-small leading-normal whitespace-nowrap text-ink-muted">
           {target.label}
-          <span className="font-mono text-small leading-normal text-ink underline decoration-rule-strong decoration-1 underline-offset-[0.25em]">
-            {target.gene}
+          <span className="inline-flex min-w-0 items-center">
+            <span className="font-mono text-small leading-normal text-ink underline decoration-rule-strong decoration-1 underline-offset-[0.25em]">
+              {target.gene}
+            </span>
+            <span className={cn(arrow, arrowEase)} aria-hidden="true">
+              <span className="overflow-hidden">
+                <span className="block pl-1.5">→</span>
+              </span>
+            </span>
           </span>
         </span>
         <span className="flex flex-col items-end tabular-nums" aria-live="polite">

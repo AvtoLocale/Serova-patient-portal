@@ -60,28 +60,13 @@ export function GeneActivity() {
         </DataTable>
         <Notes>
           <li>
-            Each percentage counts every gene record in that sample. Zero is a recorded value, so
-            records at zero count too.
+            Samples were taken and prepared differently, so a difference between two samples can come from the sample, not the gene.
           </li>
           <li>
-            Activity is measured in {unit}: how much of a gene&rsquo;s RNA was found, per million,
-            on a log scale that compresses large differences.
+            Activity is {unit}: how much of a gene&rsquo;s RNA was found, on a scale that compresses big differences. It doesn't show whether a gene is mutated or whether treatment is having an effect.
           </li>
           <li>
-            Tissue, preparation and how much tumor a sample contains all change the numbers. A
-            difference between two samples may come from the sample, not from the gene.
-          </li>
-          <li>
-            Gene activity alone doesn&rsquo;t show whether a gene is mutated, or whether treatment is
-            having an effect.
-          </li>
-          <li>
-            Gene symbols can repeat, so every gene is identified by its Ensembl ID. Where a
-            preparation detail was inferred, the note says so.
-          </li>
-          <li>
-            The RNA samples and the cell samples are lettered separately. Matching letters
-            don&rsquo;t mean the same specimen.
+            "Inferred" means the method wasn't confirmed. RNA and cell samples are lettered separately: RNA sample A and cell sample A aren't known to be the same specimen.
           </li>
         </Notes>
       </More>
